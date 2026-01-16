@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoberman Sphere Generator</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">Hoberman Sphere Generator</h1>
+            <div class="header-actions">
+                <select id="preset-select" class="preset-select">
+                    <option value="default">Default</option>
+                    <option value="minimal">Minimal</option>
+                    <option value="blueprint">Blueprint</option>
+                    <option value="neon">Neon</option>
+                    <option value="wireframe">Wireframe</option>
+                    <option value="golden">Golden</option>
+                    <option value="dense">Dense</option>
+                    <option value="organic">Organic</option>
+                </select>
+                <button id="export-btn" class="btn btn-primary">Export SVG</button>
+                <button id="help-btn" class="btn btn-icon" title="Help">?</button>
+            </div>
+        </header>
+
+        <main class="main">
+            <!-- Sidebar Controls -->
+            <aside class="sidebar">
+                <!-- Geometry Section -->
+                <section class="control-section" data-section="geometry">
+                    <button class="section-header">
+                        <span>Geometry</span>
+                        <span class="chevron">&#9662;</span>
+                    </button>
+                    <div class="section-content">
+                        <div class="control-group">
+                            <label for="expansion">Expansion</label>
+                            <div class="slider-row">
+                                <input type="range" id="expansion" min="0" max="100" value="50" step="1">
+                                <input type="number" id="expansion-value" min="0" max="100" value="50">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="great-circles">Great Circles</label>
+                            <div class="slider-row">
+                                <input type="range" id="great-circles" min="3" max="12" value="6" step="1">
+                                <input type="number" id="great-circles-value" min="3" max="12" value="6">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="segments">Segments per Circle</label>
+                            <div class="slider-row">
+                                <input type="range" id="segments" min="6" max="24" value="12" step="1">
+                                <input type="number" id="segments-value" min="6" max="24" value="12">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="radius">Sphere Radius</label>
+                            <div class="slider-row">
+                                <input type="range" id="radius" min="50" max="400" value="200" step="1">
+                                <input type="number" id="radius-value" min="50" max="400" value="200">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="strut-angle">Strut Angle</label>
+                            <div class="slider-row">
+                                <input type="range" id="strut-angle" min="90" max="170" value="142.62" step="0.1">
+                                <input type="number" id="strut-angle-value" min="90" max="170" value="142.62" step="0.1">
+                                <span class="unit">°</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="hub-size">Hub Size</label>
+                            <div class="slider-row">
+                                <input type="range" id="hub-size" min="0" max="20" value="4" step="0.5">
+                                <input type="number" id="hub-size-value" min="0" max="20" value="4" step="0.5">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Projection Section -->
+                <section class="control-section" data-section="projection">
+                    <button class="section-header">
+                        <span>Projection</span>
+                        <span class="chevron">&#9662;</span>
+                    </button>
+                    <div class="section-content">
+                        <div class="control-group">
+                            <label>Symmetric Views</label>
+                            <div class="view-presets">
+                                <button class="btn btn-small view-btn" data-view="front">Front</button>
+                                <button class="btn btn-small view-btn" data-view="top">Top</button>
+                                <button class="btn btn-small view-btn" data-view="side">Side</button>
+                                <button class="btn btn-small view-btn" data-view="iso">Iso</button>
+                                <button class="btn btn-small view-btn" data-view="vertex">Vertex</button>
+                                <button class="btn btn-small view-btn" data-view="edge">Edge</button>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="rotation-x">Rotation X</label>
+                            <div class="slider-row">
+                                <input type="range" id="rotation-x" min="0" max="360" value="35.264" step="0.1">
+                                <input type="number" id="rotation-x-value" min="0" max="360" value="35.264" step="0.1">
+                                <span class="unit">°</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="rotation-y">Rotation Y</label>
+                            <div class="slider-row">
+                                <input type="range" id="rotation-y" min="0" max="360" value="45" step="0.1">
+                                <input type="number" id="rotation-y-value" min="0" max="360" value="45" step="0.1">
+                                <span class="unit">°</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="rotation-z">Rotation Z</label>
+                            <div class="slider-row">
+                                <input type="range" id="rotation-z" min="0" max="360" value="0" step="1">
+                                <input type="number" id="rotation-z-value" min="0" max="360" value="0">
+                                <span class="unit">°</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="perspective">Perspective</label>
+                            <div class="slider-row">
+                                <input type="range" id="perspective" min="0" max="2000" value="800" step="10">
+                                <input type="number" id="perspective-value" min="0" max="2000" value="800">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Animation Section -->
+                <section class="control-section" data-section="animation">
+                    <button class="section-header">
+                        <span>Animation</span>
+                        <span class="chevron">&#9662;</span>
+                    </button>
+                    <div class="section-content">
+                        <div class="control-group">
+                            <button id="play-pause-btn" class="btn btn-play">
+                                <span class="play-icon">&#9654;</span>
+                                <span class="pause-icon" style="display:none;">&#10074;&#10074;</span>
+                                <span class="btn-text">Play</span>
+                            </button>
+                        </div>
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="animate-expansion" checked>
+                                <span>Animate Expansion</span>
+                            </label>
+                        </div>
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="animate-rotation">
+                                <span>Animate Rotation</span>
+                            </label>
+                        </div>
+                        <div class="control-group">
+                            <label for="expansion-speed">Expansion Speed</label>
+                            <div class="slider-row">
+                                <input type="range" id="expansion-speed" min="0.1" max="3" value="1" step="0.1">
+                                <input type="number" id="expansion-speed-value" min="0.1" max="3" value="1" step="0.1">
+                                <span class="unit">x</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="rotation-speed">Rotation Speed</label>
+                            <div class="slider-row">
+                                <input type="range" id="rotation-speed" min="0.1" max="3" value="1" step="0.1">
+                                <input type="number" id="rotation-speed-value" min="0.1" max="3" value="1" step="0.1">
+                                <span class="unit">x</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="easing">Easing</label>
+                            <select id="easing" class="select">
+                                <option value="linear">Linear</option>
+                                <option value="ease-in-out" selected>Ease In-Out</option>
+                                <option value="bounce">Bounce</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="expansion-min">Expansion Range</label>
+                            <div class="range-row">
+                                <input type="number" id="expansion-min" min="0" max="100" value="20">
+                                <span class="range-separator">—</span>
+                                <input type="number" id="expansion-max" min="0" max="100" value="80">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Style Section -->
+                <section class="control-section" data-section="style">
+                    <button class="section-header">
+                        <span>Style</span>
+                        <span class="chevron">&#9662;</span>
+                    </button>
+                    <div class="section-content">
+                        <div class="control-group">
+                            <label for="stroke-color">Stroke Color</label>
+                            <div class="color-row">
+                                <input type="color" id="stroke-color" value="#00ffcc">
+                                <input type="text" id="stroke-color-text" value="#00ffcc" class="color-text">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="stroke-width">Stroke Width</label>
+                            <div class="slider-row">
+                                <input type="range" id="stroke-width" min="0.5" max="10" value="2" step="0.5">
+                                <input type="number" id="stroke-width-value" min="0.5" max="10" value="2" step="0.5">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="stroke-opacity">Stroke Opacity</label>
+                            <div class="slider-row">
+                                <input type="range" id="stroke-opacity" min="0" max="100" value="100" step="1">
+                                <input type="number" id="stroke-opacity-value" min="0" max="100" value="100">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="line-cap">Line Cap</label>
+                            <select id="line-cap" class="select">
+                                <option value="butt">Butt</option>
+                                <option value="round" selected>Round</option>
+                                <option value="square">Square</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="line-join">Line Join</label>
+                            <select id="line-join" class="select">
+                                <option value="miter">Miter</option>
+                                <option value="round" selected>Round</option>
+                                <option value="bevel">Bevel</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="dash-pattern">Dash Pattern</label>
+                            <select id="dash-pattern" class="select">
+                                <option value="none" selected>None</option>
+                                <option value="dashed">Dashed</option>
+                                <option value="dotted">Dotted</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="hub-color">Hub Color</label>
+                            <div class="color-row">
+                                <input type="color" id="hub-color" value="#ff6600">
+                                <input type="text" id="hub-color-text" value="#ff6600" class="color-text">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="show-hubs" checked>
+                                <span>Show Hubs</span>
+                            </label>
+                        </div>
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="depth-shading" checked>
+                                <span>Depth Shading</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Export Section -->
+                <section class="control-section" data-section="export">
+                    <button class="section-header">
+                        <span>Export</span>
+                        <span class="chevron">&#9662;</span>
+                    </button>
+                    <div class="section-content">
+                        <div class="control-group">
+                            <label for="export-width">Export Width</label>
+                            <div class="slider-row">
+                                <input type="number" id="export-width" min="100" max="4000" value="800">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="export-height">Export Height</label>
+                            <div class="slider-row">
+                                <input type="number" id="export-height" min="100" max="4000" value="800">
+                                <span class="unit">px</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="background-color">Background</label>
+                            <div class="color-row">
+                                <input type="color" id="background-color" value="#0d0d0d">
+                                <input type="text" id="background-color-text" value="#0d0d0d" class="color-text">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="include-background">
+                                <span>Include Background in Export</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Canvas Area -->
+            <div class="canvas-container">
+                <div class="canvas-wrapper" id="canvas-wrapper">
+                    <svg id="sphere-canvas" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+                        <g id="sphere-group"></g>
+                    </svg>
+                </div>
+                <div class="canvas-controls">
+                    <button id="zoom-out" class="btn btn-small">−</button>
+                    <span id="zoom-level">100%</span>
+                    <button id="zoom-in" class="btn btn-small">+</button>
+                    <button id="reset-view" class="btn btn-small">Reset View</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Help Modal -->
+        <div id="help-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+                <h2>Hoberman Sphere Generator</h2>
+                <p>Create and export vector Hoberman sphere designs.</p>
+                <h3>Keyboard Shortcuts</h3>
+                <ul>
+                    <li><kbd>Space</kbd> - Play/Pause animation</li>
+                    <li><kbd>R</kbd> - Reset view</li>
+                    <li><kbd>+</kbd> / <kbd>-</kbd> - Zoom in/out</li>
+                </ul>
+                <h3>Mouse Controls</h3>
+                <ul>
+                    <li><strong>Scroll</strong> - Zoom</li>
+                    <li><strong>Click + Drag</strong> - Pan</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
